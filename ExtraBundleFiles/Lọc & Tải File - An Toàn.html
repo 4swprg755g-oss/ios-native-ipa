@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lọc & Tải File - An Toàn</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 0 20px;
+            line-height: 1.6;
+        }
+        h2 { color: #2c3e50; text-align: center; }
+        .box {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+            resize: vertical;
+        }
+        button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 5px 5px 0;
+            transition: background 0.3s;
+        }
+        button:hover { background: #219653; }
+        button.btn-filter { background: #3498db; }
+        button.btn-filter:hover { background: #2980b9; }
+        .result {
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            border-radius: 5px;
+            padding: 12px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🔒 Lọc Thông Tin Nhạy Cảm & Tải File</h2>
+
+    <!-- Khu vực nhập nội dung -->
+    <div class="box">
+        <label><strong>📝 Nội dung cần lọc:</strong></label>
+        <textarea id="inputText" placeholder="Dán nội dung từ server vào đây...">
+Thông tin hệ thống:
+server_key = ABC123-SECRET-KEY-XYZ789
+api_key: "MY-SECRET-API-KEY-123456"
+secret_token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
+Tên ứng dụng: Quản Lý Dữ Liệu
+Phiên bản: 2.1.0
+Ngày cập nhật: 27/11/2026
+        </textarea>
+    </div>
+
+    <!-- Nút hành động -->
+    <div>
+        <button class="btn-filter" onclick="locNoiDung()">🔍 Lọc Nội Dung</button>
+        <button onclick="taiFileDaLoc()">📥 Tải File Đã Lọc</button>
+    </div>
+
+    <!-- Kết quả sau khi lọc -->
+    <div class="box">
+        <label><strong>✅ Kết quả sau khi lọc:</strong></label>
+        <div id="resultArea" class="result">Chưa lọc...</div>
+    </div>
+
+
+    <script>
+        // ================= CẤU HÌNH TỪ KHÓA CẦN LỌC =================
+        const FILTER_KEYS = [
+            "server_key",
+            "api_key",
+            "secret_key",
+            "private_key",
+            "token=",
+            "authorization",
+            "Bearer "
+        ];
+
+        let noiDungDaLoc = ""; // Lưu nội dung đã lọc để tải xuống
+
+        // ================= HÀM LỌC THÔNG TIN =================
+        function locNoiDung() {
+            const input = document.getElementById("inputText").value;
+            noiDungDaLoc = removeServerKeys(input);
+            document.getElementById("resultArea").textContent = noiDungDaLoc;
+        }
+
+        function removeServerKeys(text) {
+            if (!text) return "";
+            let result = text;
+            FILTER_KEYS.forEach(key => {
+                const regex = new RegExp(`${key}\\s*[:=]\\s*["']?[^&<>"']+["']?`, "gi");
+                result = result.replace(regex, `${key}: "[ĐÃ ẨN THÔNG TIN]"`);
+            });
+            return result;
+        }
+
+        // ================= HÀM TẢI FILE =================
+        function taiFileDaLoc() {
+            if (!noiDungDaLoc || noiDungDaLoc === "Chưa lọc...") {
+                alert("⚠️ Vui lòng bấm nút [Lọc Nội Dung] trước!");
+                return;
+            }
+
+            const blob = new Blob([noiDungDaLoc], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `du_lieu_an_toan_${new Date().toLocaleDateString('vi-VN').replace(/\//g, '-')}.txt`;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            alert("✅ File đã tải thành công!");
+        }
+    </script>
+
+</body>
+</html>

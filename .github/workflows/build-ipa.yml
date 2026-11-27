@@ -1,0 +1,27 @@
+name: Build Exact HTML iOS IPA
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode Project
+        run: xcodegen generate --spec project.yml
+      - name: Build Unsigned iOS App
+        run: |
+          set -e
+          xcodebuild -project gay.xcodeproj -scheme gay -configuration Release -sdk iphoneos -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
+          mkdir -p Payload && cp -R "build/Build/Products/Release-iphoneos/gay.app" Payload/
+          printf "APPL????" > "Payload/gay.app/PkgInfo"
+          if [ -d ExtraBundleFiles ]; then cp -R ExtraBundleFiles/* "Payload/gay.app/" 2>/dev/null || true; fi
+          zip -r -q "gay.ipa" Payload
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: gay-Exact-HTML-IPA
+          path: gay.ipa

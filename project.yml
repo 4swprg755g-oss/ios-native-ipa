@@ -1,0 +1,24 @@
+name: gay
+options:
+  bundleIdPrefix: com.apple.mobile
+targets:
+  gay:
+    type: application
+    platform: iOS
+    deploymentTarget: "14.0"
+    sources:
+      - Sources
+      - Assets.xcassets
+      - Resources
+    info:
+      path: Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: Com.tunn.file
+        PRODUCT_NAME: "gay"
+        PRODUCT_MODULE_NAME: gay
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: "YES"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGNING_IDENTITY: ""
